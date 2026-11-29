@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Para Mi Nahi Hermosa 🤍</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-top: #fff5f7;
+      --bg-bottom: #ffe3e8;
+      --primary: #c9184a;
+      --primary-dark: #800f2f;
+      --card-locked: #f8edeb;
+      --card-ready: #ffffff;
+      --text-main: #3d1e26;
+      --text-muted: #7a4b57;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(160deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 24px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      text-align: center;
+      max-width: 540px;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      color: var(--primary-dark);
+      margin-bottom: 8px;
+      line-height: 1.2;
+      user-select: none;
+    }
+
+    #secret-heart {
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    #secret-heart:active {
+      transform: scale(1.25);
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .preview-badge {
+      display: none;
+      margin-top: 10px;
+      background: var(--primary-dark);
+      color: #fff;
+      font-size: 0.75rem;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-weight: 500;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 540px;
+    }
+
+    @media (max-width: 400px) {
+      .grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+      }
+      h1 {
+        font-size: 1.7rem;
+      }
+    }
+
+    .day-card {
+      aspect-ratio: 1 / 1;
+      border-radius: 16px;
+      border: 2px solid rgba(201, 24, 74, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 6px 14px rgba(128, 15, 47, 0.08);
+      padding: 8px;
+      text-align: center;
+    }
+
+    .day-card:active {
+      transform: scale(0.95);
+    }
+
+    .day-card.locked {
+      background: var(--card-locked);
+      color: #a87b86;
+      border-style: dashed;
+      box-shadow: none;
+    }
+
+    .day-card.ready {
+      background: var(--card-ready);
+      border: 2px solid var(--primary);
+      animation: pulse 2.2s infinite;
+    }
+
+    .day-card.opened {
+      background: linear-gradient(135deg, #ffccd5 0%, #ffb3c1 100%);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(201, 24, 74, 0.35); }
+      70% { box-shadow: 0 0 0 10px rgba(201, 24, 74, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(201, 24, 74, 0); }
+    }
+
+    .day-number {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .day-icon {
+      font-size: 1.1rem;
+      margin-top: 6px;
+    }
+
+    .day-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 4px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(61, 30, 38, 0.65);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 24px;
+      max-width: 420px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+      border: 2px solid #ffccd5;
+      animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes popUp {
+      from { transform: scale(0.85); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .modal-tag {
+      display: inline-block;
+      background: #fff0f3;
+      color: var(--primary);
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .modal-emoji {
+      font-size: 2.8rem;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.4rem;
+      color: var(--primary-dark);
+      margin-bottom: 12px;
+    }
+
+    .modal-text {
+      font-size: 0.98rem;
+      line-height: 1.65;
+      color: var(--text-main);
+      margin-bottom: 24px;
+      white-space: pre-line;
+    }
+
+    .modal-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      padding: 12px 28px;
+      border-radius: 14px;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      width: 100%;
+      transition: background 0.2s ease;
+    }
+
+    .modal-btn:hover {
+      background: var(--primary-dark);
+    }
+
+    footer {
+      margin-top: 28px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Para Mi Nahi Hermosa <span id="secret-heart" title="Toca 5 veces para vista previa">🤍</span></h1>
+    <p class="subtitle">24 días de sorpresas, vales, citas, cartas y detalles especiales para ti ✨</p>
+    <div id="preview-badge" class="preview-badge">Modo Vista Previa Activado (todos los días abiertos)</div>
+  </header>
+
+  <main class="grid" id="calendar-grid"></main>
+
+  <footer>Hecho con todo mi amor para ti 🤍</footer>
+
+  <div class="modal-backdrop" id="modal">
+    <div class="modal-card">
+      <span class="modal-tag" id="modal-tag">Día 1</span>
+      <span class="modal-emoji" id="modal-emoji">💌</span>
+      <h2 class="modal-title" id="modal-title">Sorpresa</h2>
+      <p class="modal-text" id="modal-text"></p>
+      <button class="modal-btn" id="modal-close">Listo 🤍</button>
+    </div>
+  </div>
+
+  <script>
+    const surprises = [
+      {
+        day: 1, emoji: "💌", type: "Carta #1",
+        text: "Mi Nahi hermosa,\n\nHoy empieza diciembre y quería regalarte este espacio solo para ti. No es por lo material, sino por cada momento que compartimos y por lo bien que me haces sentir. Gracias por ser tú, por tu forma de ser y por acompañarme. Disfruta cada día de este calendario. 🤍"
+      },
+      {
+        day: 2, emoji: "🍨", type: "Vale por cita",
+        text: "Vale por un helado o postre juntos en el lugar que tú elijas."
+      },
+      {
+        day: 3, emoji: "🍫", type: "Premio dulce",
+        text: "Hoy te toca tu chocolate o golosina favorita."
+      },
+      {
+        day: 4, emoji: "📍", type: "Cita donde quieras",
+        text: "Hoy elegimos el lugar que tú quieras para nuestra cita. Tú mandas en el destino."
+      },
+      {
+        day: 5, emoji: "🤗", type: "Mimos ilimitados",
+        text: "Todos los mimos que pidas hoy son tuyos, sin excusas ni límites."
+      },
+      {
+        day: 6, emoji: "🍔", type: "Vale de comida",
+        text: "Vale por una cena o comida rápida de tu lugar favorito invitada por mí."
+      },
+      {
+        day: 7, emoji: "✨", type: "Actividad que te gustaría hacer",
+        text: "Hoy hacemos esa actividad que a ti te gustaría hacer juntos. Dime qué tienes en mente."
+      },
+      {
+        day: 8, emoji: "💌", type: "Carta #2",
+        text: "Mi amor,\n\nA veces me quedo pensando en lo rápido que pasan los días y en cómo me gusta tenerte cerca. Me encanta reírme contigo, hablar de cualquier cosa y sentir esa paz cuando estamos juntos. Eres muy importante para mí. 🤍"
+      },
+      {
+        day: 9, emoji: "🎶", type: "Música dedicada",
+        text: "Hoy te dedico «Hecha pa' mí» de Grupo Frontera.\n\nEscúchala hoy pensando en nosotros."
+      },
+      {
+        day: 10, emoji: "🙌", type: "Día del sí",
+        text: "Hoy te digo sí a todo por un día (dentro de lo razonable y con la mejor onda 😄)."
+      },
+      {
+        day: 11, emoji: "⚡", type: "Reto relámpago",
+        text: "Hoy tenemos un reto divertido entre los dos. ¿Te animas?"
+      },
+      {
+        day: 12, emoji: "💫", type: "Lo que más me gusta de ti hoy",
+        text: "Hoy quiero decirte qué es lo que más me gusta y me enamora de ti en este momento."
+      },
+      {
+        day: 13, emoji: "🏆", type: "Premio a elección",
+        text: "Hoy ganas un premio a tu elección. Pide lo que más te guste."
+      },
+      {
+        day: 14, emoji: "🍿", type: "Snacks a pedido",
+        text: "Hoy te doy los snacks que pidas. Haz tu lista de antojos."
+      },
+      {
+        day: 15, emoji: "🎙️", type: "Audio especial",
+        text: "Hoy te mando o te dedico un audio especial diciéndote algo desde el corazón."
+      },
+      {
+        day: 16, emoji: "💌", type: "Carta #3",
+        text: "Nahi,\n\nYa estamos a mitad de diciembre y quería recordarte lo mucho que valoro tu cariño y tu compañía. Gracias por la paciencia, por los buenos ratos y por hacer que todo sea más bonito. Te quiero muchísimo. 🤍"
+      },
+      {
+        day: 17, emoji: "🥐", type: "Vale de desayuno",
+        text: "Vale por un desayuno o merienda especial preparado o llevado para ti."
+      },
+      {
+        day: 18, emoji: "💭", type: "Hoy me recuerda a ti...",
+        text: "Hoy te cuento algo que vi, escuché o pensé durante el día que me hizo acordar enseguida a ti."
+      },
+      {
+        day: 19, emoji: "🎁", type: "Cita sorpresa",
+        text: "Hoy tienes una cita sorpresa planeada por mí. Prepárate y déjate llevar."
+      },
+      {
+        day: 20, emoji: "📸", type: "Foto o recuerdo especial",
+        text: "Hoy revivimos una foto o un recuerdo especial de nosotros que me encanta."
+      },
+      {
+        day: 21, emoji: "🛋️", type: "Vale de descanso",
+        text: "Vale por una tarde de descanso total juntos, viendo series o relajándonos."
+      },
+      {
+        day: 22, emoji: "🍰", type: "Premio especial",
+        text: "Antojo dulce garantizado: hoy te toca el postre que más te guste."
+      },
+      {
+        day: 23, emoji: "💌", type: "Carta #4",
+        text: "Mi Nahi hermosa,\n\nEstamos a un paso de Navidad y cierro estas cartas dándote las gracias por este mes y por todo lo que construimos. Ojalá sigamos sumando muchísimos momentos más, risas y recuerdos inolvidables. Te amo. 🤍"
+      },
+      {
+        day: 24, emoji: "🎄", type: "Gran Premio Final",
+        text: "¡Llegó el día 24! Tu premio final es una cita especial de noche + tu regalito de Navidad. ¡Feliz Navidad, mi amor! 🤍"
+      }
+    ];
+
+    const grid = document.getElementById("calendar-grid");
+    const modal = document.getElementById("modal");
+    const modalTag = document.getElementById("modal-tag");
+    const modalEmoji = document.getElementById("modal-emoji");
+    const modalTitle = document.getElementById("modal-title");
+    const modalText = document.getElementById("modal-text");
+    const modalClose = document.getElementById("modal-close");
+    const secretHeart = document.getElementById("secret-heart");
+    const previewBadge = document.getElementById("preview-badge");
+
+    let previewMode = false;
+    let heartClicks = 0;
+    let openedDays = JSON.parse(localStorage.getItem("nahi_adviento_final_opened") || "[]");
+
+    function getMaxUnlockedDay() {
+      if (previewMode) return 24;
+      const now = new Date();
+      const month = now.getMonth();
+      const date = now.getDate();
+
+      if (month === 11) {
+        return Math.min(date, 24);
+      }
+      return month < 11 ? 0 : 24;
+    }
+
+    function renderCalendar() {
+      grid.innerHTML = "";
+      const maxDay = getMaxUnlockedDay();
+
+      surprises.forEach((item) => {
+        const card = document.createElement("div");
+        card.classList.add("day-card");
+
+        const isOpened = openedDays.includes(item.day);
+        const isUnlocked = item.day <= maxDay;
+
+        if (isOpened) {
+          card.classList.add("opened");
+          card.innerHTML = `
+            <span class="day-number">${item.day}</span>
+            <span class="day-icon">${item.emoji}</span>
+            <span class="day-label">Abierto</span>
+          `;
+        } else if (isUnlocked) {
+          card.classList.add("ready");
+          card.innerHTML = `
+            <span class="day-number">${item.day}</span>
+            <span class="day-icon">🎁</span>
+            <span class="day-label">¡Toca!</span>
+          `;
+        } else {
+          card.classList.add("locked");
+          card.innerHTML = `
+            <span class="day-number">${item.day}</span>
+            <span class="day-icon">🔒</span>
+          `;
+        }
+
+        card.addEventListener("click", () => handleCardClick(item, isUnlocked));
+        grid.appendChild(card);
+      });
+    }
+
+    function handleCardClick(item, isUnlocked) {
+      if (!isUnlocked) {
+        modalTag.textContent = `Día ${item.day} de diciembre`;
+        modalEmoji.textContent = "⏳";
+        modalTitle.textContent = "¡Aún no toca!";
+        modalText.textContent = `Este casillero se abre el ${item.day} de diciembre. ¡Vuelve ese día para descubrirlo! 🤍`;
+        modalClose.textContent = "Esperar hasta ese día 🤍";
+        modal.classList.add("active");
+        return;
+      }
+
+      if (!openedDays.includes(item.day) && !previewMode) {
+        openedDays.push(item.day);
+        localStorage.setItem("nahi_adviento_final_opened", JSON.stringify(openedDays));
+        renderCalendar();
+      }
+
+      modalTag.textContent = `Día ${item.day} de diciembre`;
+      modalEmoji.textContent = item.emoji;
+      modalTitle.textContent = item.type;
+      modalText.textContent = item.text;
+      modalClose.textContent = "Guardar 🤍";
+      modal.classList.add("active");
+    }
+
+    modalClose.addEventListener("click", () => {
+      modal.classList.remove("active");
+    });
+
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) modal.classList.remove("active");
+    });
+
+    secretHeart.addEventListener("click", () => {
+      heartClicks++;
+      if (heartClicks >= 5) {
+        previewMode = !previewMode;
+        heartClicks = 0;
+        previewBadge.style.display = previewMode ? "inline-block" : "none";
+        renderCalendar();
+      }
+    });
+
+    renderCalendar();
+  </script>
+</body>
+</html>
